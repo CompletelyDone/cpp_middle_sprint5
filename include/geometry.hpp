@@ -24,22 +24,28 @@ struct Point2D {
     constexpr Point2D(double x, double y) noexcept : x(x), y(y) {}
 
     // Comparison
-    bool operator<(const Point2D &other) { return x < other.x && y < other.y; }
-    bool operator==(const Point2D &other) { return x == other.x && y == other.y; }
+    [[nodiscard]] constexpr bool operator<(const Point2D &other) const noexcept { return x < other.x && y < other.y; }
+    [[nodiscard]] constexpr bool operator==(const Point2D &other) const noexcept {
+        return x == other.x && y == other.y;
+    }
 
     // Binary math operators
-    Point2D operator+(const Point2D &other) const { return {x + other.x, y + other.y}; }
-    Point2D operator-(const Point2D &other) const { return {x - other.x, y - other.y}; }
-    Point2D operator*(double value) { return {x * value, y * value}; }
-    Point2D operator/(double value) { return {x / value, y / value}; }
+    [[nodiscard]] constexpr Point2D operator+(const Point2D &other) const noexcept {
+        return {x + other.x, y + other.y};
+    }
+    [[nodiscard]] constexpr Point2D operator-(const Point2D &other) const noexcept {
+        return {x - other.x, y - other.y};
+    }
+    [[nodiscard]] constexpr Point2D operator*(double value) const noexcept { return {x * value, y * value}; }
+    [[nodiscard]] constexpr Point2D operator/(double value) const noexcept { return {x / value, y / value}; }
 
     // Binary geometry operations
-    [[nodiscard]] double Dot(const Point2D &other) noexcept { return x * other.x + y * other.y; }
-    [[nodiscard]] double Cross(const Point2D &other) noexcept { return x * other.y - y * other.x; }
-    [[nodiscard]] double Length() noexcept { return std::sqrt(x * x + y * y); }
-    [[nodiscard]] double DistanceTo(const Point2D &other) const noexcept { return (*this - other).Length(); }
+    [[nodiscard]] constexpr double Dot(const Point2D &other) const noexcept { return x * other.x + y * other.y; }
+    [[nodiscard]] constexpr double Cross(const Point2D &other) const noexcept { return x * other.y - y * other.x; }
+    [[nodiscard]] constexpr double Length() const noexcept { return std::sqrt(x * x + y * y); }
+    [[nodiscard]] constexpr double DistanceTo(const Point2D &other) const noexcept { return (*this - other).Length(); }
 
-    [[nodiscard]] Point2D Normalize() noexcept {
+    [[nodiscard]] constexpr Point2D Normalize() const noexcept {
         const double len = Length();
         return len > 0 ? Point2D{x / len, y / len} : Point2D{0, 0};
     }
@@ -55,19 +61,19 @@ struct Lines2DDyn {
     std::vector<double> x;
     std::vector<double> y;
 
-    void Reserve(size_t n) {
+    constexpr void Reserve(size_t n) {
         x.reserve(n);
         y.reserve(n);
     }
-    void PushBack(Point2D p) {
+    constexpr void PushBack(Point2D p) {
         x.push_back(p.x);
         y.push_back(p.y);
     }
-    void PushBack(double px, double py) {
+    constexpr void PushBack(double px, double py) {
         x.push_back(px);
         y.push_back(py);
     }
-    [[nodiscard]] Point2D Front() noexcept { return {x.front(), y.front()}; }
+    [[nodiscard]] constexpr Point2D Front() const noexcept { return {x.front(), y.front()}; }
 };
 
 struct BoundingBox {
