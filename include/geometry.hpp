@@ -13,10 +13,13 @@
 
 namespace geometry {
 
+inline constexpr double EPSILON = 1e-10;
+
 /*
  * Добавьте к методам класса Point2D и Lines2DDyn все необходимые аттрибуты и спецификаторы
  * Важно: Возвращаемый тип и принимаемые аргументы менять не нужно
  */
+
 struct Point2D {
     double x, y;
 

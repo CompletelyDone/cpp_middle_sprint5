@@ -1,4 +1,5 @@
 #include "convex_hull.hpp"
+#include "geometry.hpp"
 #include <algorithm>
 #include <expected>
 #include <stdexcept>
@@ -21,10 +22,8 @@ std::expected<std::vector<Point2D>, std::string> GrahamScan(std::span<Point2D> p
     auto smallest = points.front();
 
     std::sort(points.begin() + 1, points.end(), [&smallest](const Point2D &p1, const Point2D &p2) {
-        static const auto precision = 1e-10;
-
         double cross = CrossProduct(p1, smallest, p2);
-        if (std::abs(cross) < precision) {
+        if (std::abs(cross) < EPSILON) {
             return smallest.DistanceTo(p1) < smallest.DistanceTo(p2);
         }
         return cross > 0;
