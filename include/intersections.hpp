@@ -25,11 +25,11 @@ public:
         const auto second_direction = line2.end - line2.start;
         const double denominator = first_direction.Cross(second_direction);
 
-        if (denominator == 0.0) {
+        if (std::abs(denominator) < EPSILON) {
             const auto contains_point = [](const Line &line, const Point2D &point) {
                 const auto bounds = line.BoundBox();
                 // clang-format off
-                return (line.end - line.start).Cross(point - line.start) == 0.0 &&
+                return std::abs((line.end - line.start).Cross(point - line.start)) < EPSILON &&
                        bounds.min_x <= point.x && point.x <= bounds.max_x &&
                        bounds.min_y <= point.y && point.y <= bounds.max_y;
                 // clang-format on
@@ -63,8 +63,8 @@ public:
         const double a = direction.Dot(direction);
         const double b = 2.0 * offset.Dot(direction);
         const double c = offset.Dot(offset) - circle.radius * circle.radius;
-        if (a == 0.0) {
-            if (c == 0.0)
+        if (std::abs(a) < EPSILON) {
+            if (std::abs(c) < EPSILON)
                 return line.start;
             return std::nullopt;
         }
@@ -97,7 +97,7 @@ public:
         if (d > r1 + r2 || d < std::abs(r1 - r2))
             return std::nullopt;
 
-        if (d == 0.0)
+        if (std::abs(d) < EPSILON)
             return circle1.center_p + Point2D{r1, 0.0};
 
         const double a = (r1 * r1 - r2 * r2 + d * d) / (2.0 * d);
