@@ -172,23 +172,18 @@ std::optional<Shape> ParseSingleShape(std::string_view token) {
     }
 
     // Выбираем конструктор по имени
-    auto get_maker =
-        [](std::string_view t) -> std::optional<std::function<std::optional<Shape>(const std::vector<double> &)>> {
-        if (t == "circle")
-            return MakeCircle;
-        if (t == "line")
-            return MakeLine;
-        if (t == "triangle")
-            return MakeTriangle;
-        if (t == "rectangle")
-            return MakeRectangle;
-        if (t == "polygon")
-            return MakePolygon;
-        return std::nullopt;
+    using ShapeMaker = std::optional<Shape> (*)(const std::vector<double> &);
+
+    static const std::unordered_map<std::string_view, ShapeMaker> shape_makers = {
+        {"circle", MakeCircle},       {"line", MakeLine},       {"triangle", MakeTriangle},
+        {"rectangle", MakeRectangle}, {"polygon", MakePolygon},
     };
 
-    // Обратите внимание на код ниже
-    return get_maker(type).and_then([&](auto maker) { return ParseDoubles(param_str).and_then(maker); });
+    const auto it = shape_makers.find(type);
+    if (it == shape_makers.end())
+        return std::nullopt;
+
+    return ParseDoubles(param_str).and_then(it->second);
 }
 
 std::vector<Shape> ParseShapes(std::string_view input) {
